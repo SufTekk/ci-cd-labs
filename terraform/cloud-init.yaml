@@ -1,0 +1,26 @@
+#cloud-config
+# Runs on first boot: installs NGINX and serves a custom page. No manual steps.
+
+package_update: true
+
+packages:
+  - nginx
+
+write_files:
+  - path: /tmp/index.html
+    permissions: "0644"
+    content: |
+      <!doctype html>
+      <html>
+        <head><title>Deployed with Terraform + cloud-init</title></head>
+        <body style="font-family: sans-serif; max-width: 640px; margin: 60px auto;">
+          <h1>Hello from Sufyaan's server 👋</h1>
+          <p>This EC2 instance was created by <b>Terraform</b> and configured on boot by <b>cloud-init</b>.</p>
+          <p>Hostname: <b>HOSTNAME_PLACEHOLDER</b></p>
+        </body>
+      </html>
+
+runcmd:
+  - cp /tmp/index.html /usr/share/nginx/html/index.html
+  - sed -i "s/HOSTNAME_PLACEHOLDER/$(hostname -f)/" /usr/share/nginx/html/index.html
+  - systemctl enable --now nginx
